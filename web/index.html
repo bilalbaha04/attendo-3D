@@ -1,0 +1,353 @@
+<!doctype html>
+<!-- Dashboard shell shared by GitHub Pages and the local server. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Your local campus attendance and logged time dashboard.">
+<title>Xattendo · Attendance</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9ZM00DW08"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  // Disable automatic initial page_view so you don't double-count
+  gtag('config', 'G-P9ZM00DW08', { send_page_view: false });
+
+  function trackHashPage() {
+    gtag('event', 'page_view', {
+      page_location: window.location.href,
+      page_path: window.location.pathname + window.location.hash,
+      page_title: document.title
+    });
+  }
+
+  // Send initial page view (including # if present)
+  trackHashPage();
+
+  // Send a new page view whenever the # changes
+  window.addEventListener('hashchange', trackHashPage);
+</script>
+<script src="./theme.js"></script><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<section class="session-screen" id="session-screen" aria-labelledby="session-title">
+  <div class="card session-card">
+    <div class="brand">Xattendo</div>
+    <h1 id="session-title" tabindex="-1">Finding Xattendo…</h1>
+    <div id="server-install" hidden>
+      <p id="server-status" class="server-status" role="status"></p>
+      <p id="insecure-access-help" hidden><a href="https://xattendo.mnasih.me/">Open the HTTPS dashboard</a></p>
+      <details class="install-help" id="installation-steps">
+        <summary>Install Xattendo</summary>
+        <p>On a 1337 Rabat cluster workstation, open Terminal and run:</p>
+        <pre class="install-command"><code id="install-command">git clone https://github.com/mohamednasih/attendo.git
+cd attendo
+make install</code></pre>
+        <button class="button" id="copy-install" type="button">Copy command</button>
+        <p id="copy-status" class="sr-only" role="status"></p>
+        <a href="https://github.com/mohamednasih/attendo#readme" target="_blank" rel="noopener noreferrer">More help</a>
+      </details>
+      <div class="session-actions">
+        <button class="button primary-button" id="retry-server" type="button">Check again</button>
+      </div>
+    </div>
+    <div id="account-panel" hidden>
+      <p id="session-guidance">Sign in to continue.</p>
+      <p class="browser-note"><strong>Firefox recommended.</strong> Chrome can take 30 seconds.</p>
+      <ul class="session-services" aria-label="Accounts">
+        <li>
+          <div><strong id="intra-name">42 Intra</strong><span class="session-state" id="intra-state" role="status" aria-labelledby="intra-name">Checking…</span></div>
+          <a class="session-link" id="intra-login" href="https://profile.intra.42.fr/" target="_blank" rel="noopener noreferrer" aria-label="Open 42 Intra in a new tab"><span>Open site</span> <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <div><strong id="attendo-name">1337 Attendo</strong><span class="session-state" id="attendo-state" role="status" aria-labelledby="attendo-name">Checking…</span></div>
+          <a class="session-link" id="attendo-login" href="https://attendo.1337.ma/students/login" target="_blank" rel="noopener noreferrer" aria-label="Open 1337 Attendo in a new tab"><span>Open site</span> <span aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
+      <p id="session-status" role="status"></p>
+      <div class="session-actions">
+        <button class="button" id="retry-session" type="button" disabled>Checking…</button>
+      </div>
+    </div>
+  </div>
+</section>
+<main id="dashboard" hidden>
+<header class="app-header">
+  <a class="brand" href="#overview">Xattendo</a>
+  <nav class="page-nav" aria-label="Dashboard pages">
+    <a href="#overview" aria-current="page">Overview</a>
+    <a href="#details">Details</a>
+    <a href="#week">Week</a>
+    <a href="#clusters"><span class="page-nav-label">Clusters</span> <span id="clusters-badge" class="page-nav-badge"><span aria-hidden="true">✦</span> New</span></a>
+  </nav>
+  <a class="repo-support" href="https://github.com/mohamednasih/attendo" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub (opens in a new tab)">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="m12 3 2.78 5.63L21 9.54l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91Z"/></svg>
+    Star on GitHub
+  </a>
+  <div class="header-actions">
+    <button class="button" id="theme" type="button" aria-label="Switch theme">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <g class="theme-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        <path class="theme-dark" d="M20.5 14A8.7 8.7 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/>
+      </svg>
+    </button>
+    <button class="button" id="open-settings" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+  </div>
+</header>
+<dialog class="card settings-dialog" id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title">Settings</h2>
+    <label class="settings-field" for="default-page">
+      Page to show on startup
+      <select id="default-page"><option value="overview">Overview</option><option value="details">Details</option><option value="clusters">Clusters</option></select>
+    </label>
+    <label class="settings-field" for="default-day">
+      Day to show on startup
+      <select id="default-day"><option value="today">Today</option><option value="yesterday">Yesterday</option></select>
+    </label>
+    <label class="settings-field" for="launch-at-login">
+      Open browser at login
+      <input id="launch-at-login" type="checkbox" aria-describedby="startup-description" disabled>
+    </label>
+    <p class="settings-description" id="startup-description">Open the dashboard in your browser when you sign in. The server always starts in the background.</p>
+    <p class="settings-error" id="startup-error" role="status" hidden></p>
+    <div class="settings-actions"><button class="button">Done</button></div>
+  </form>
+</dialog>
+<div class="toolbar" id="attendance-toolbar">
+  <h1 id="page-title">Overview</h1>
+  <div id="daily-session" hidden>
+    <dl class="card session-details" id="session-details" aria-label="Session details" hidden>
+      <div><dt>Username</dt><dd id="session-username">—</dd></div>
+      <div><dt>Workstation</dt><dd id="session-workstation">—</dd></div>
+    </dl>
+  </div>
+  <div class="toolbar-actions">
+    <div class="day-controls">
+      <div class="tabs" id="day-tabs" role="group" aria-label="Attendance day">
+        <button id="today" aria-pressed="true">Today</button>
+        <button id="yesterday" aria-pressed="false">Yesterday</button>
+      </div>
+      <button id="refresh" class="button">Refresh data</button>
+    </div>
+    <time id="last-refresh" title="Campus time (Africa/Casablanca)" hidden></time>
+  </div>
+</div>
+<div id="day-report" hidden>
+  <section id="overview-page" class="overview-summary" aria-label="Overview">
+    <article class="card summary-column" id="logged-card" aria-labelledby="net-title">
+      <div class="card-top">
+        <h2 id="net-title">Net attendance</h2>
+        <span class="pill" id="net-kind" hidden>Estimated</span>
+      </div>
+      <div class="metric-value" id="logged">—</div>
+      <p>Total log time minus observed screen locks</p>
+      <section id="goal-panel" aria-labelledby="goal-title">
+        <div class="goal-line">
+          <h3 id="goal-title">Today’s goal</h3>
+          <div class="goal-actions">
+            <strong id="goal-label">—</strong>
+            <button class="goal-link" type="button" id="edit-goal" aria-label="Edit daily goal" aria-controls="goal-editor" aria-expanded="false" disabled>Edit</button>
+          </div>
+        </div>
+        <div class="progress"><div id="progress"></div></div>
+        <div class="goal-foot"><span id="remaining">Waiting for your attendance</span><span id="percent">—</span></div>
+        <form id="goal-editor" aria-label="Personal daily target" hidden>
+          <div class="goal-fields">
+            <label>Hours<input id="goal-hours" type="number" min="0" step="1" inputmode="numeric" required></label>
+            <label>Minutes<input id="goal-minutes" type="number" min="0" max="59" step="1" inputmode="numeric" required></label>
+          </div>
+          <div class="goal-actions">
+            <button class="button" type="submit">Save goal</button>
+            <button class="goal-link" type="button" id="cancel-goal">Cancel</button>
+          </div>
+          <button class="goal-link" type="button" id="reset-goal" hidden>Use recommended goal</button>
+          <p id="goal-error" role="alert" hidden></p>
+        </form>
+      </section>
+    </article>
+    <div id="overview-period" class="period-slot">
+      <section class="card summary-column summary-current" id="current-period" aria-labelledby="period-progress-title">
+        <h2 id="period-progress-title"><a href="#week" title="View week">Current period</a></h2>
+        <p id="period-progress-dates"></p>
+        <div class="period-gauge" id="period-gauge">
+          <strong id="period-progress-total"></strong>
+          <span id="period-progress-target"></span>
+        </div>
+        <div class="period-badges">
+          <span class="period-badge" id="period-progress-status"></span>
+          <span class="period-count" id="period-progress-count"></span>
+        </div>
+      </section>
+    </div>
+    <article class="card summary-column" aria-labelledby="locked-title">
+      <h2 id="locked-title">Total locked time</h2>
+      <div class="metric-value" id="overview-locked">—</div>
+      <p>From lock history</p>
+    </article>
+    <section class="card hourly-locks" id="overview-hours" aria-labelledby="hourly-title">
+      <div class="hourly-heading">
+        <div><h2 id="hourly-title">Screen locks by hour</h2><p id="hourly-date"></p></div>
+        <a href="#history">Lock history <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="hourly-visual">
+        <div id="hourly-chart" hidden>
+          <div class="duration-plot">
+            <div class="duration-axis" aria-hidden="true"><span id="hour-max"></span><span id="hour-mid"></span><span>00h:00m</span></div>
+            <div class="duration-bars" id="hour-bars" role="radiogroup" aria-label="Locked minutes by hour"></div>
+          </div>
+          <div class="hourly-footer"><output id="hour-value"></output><span class="hour-upcoming" id="hour-upcoming" hidden>Upcoming hours</span></div>
+        </div>
+        <p id="hourly-empty" hidden>Hourly lock history is unavailable.</p>
+      </div>
+    </section>
+  </section>
+  <section id="details-page" aria-label="Details" hidden>
+    <section class="daily-report" aria-label="Daily attendance">
+      <div class="detail-summary">
+        <section class="card summary-column" id="detail-net-summary" aria-labelledby="detail-net-title">
+          <div class="card-top">
+            <h2 id="detail-net-title">Net attendance</h2>
+            <span class="pill" id="detail-estimated" hidden>Estimated</span>
+          </div>
+          <div class="metric-value" id="daily-net">—</div>
+          <p class="reading-source" id="net-source" hidden></p>
+        </section>
+        <div id="detail-period" class="period-slot"></div>
+      </div>
+      <div class="detail-readings" id="detail-readings">
+        <div class="card summary-column" id="intra-card">
+          <h2>Total log time</h2>
+          <div class="metric-value" id="intra-total">—</div>
+          <p class="reading-source">From Intra</p>
+        </div>
+        <div class="card summary-column">
+          <h2>Total locked time</h2>
+          <div class="metric-value" id="locked">—</div>
+          <p class="reading-source">From lock history</p>
+        </div>
+        <div class="card summary-column" id="recorded-card">
+          <h2>Attendo recorded</h2>
+          <div id="recorded" class="metric-value">—</div>
+          <p class="reading-source">From Attendo</p>
+          <p class="reading-source" id="recorded-description" hidden></p>
+        </div>
+        <div class="card summary-column" id="historical-card" hidden>
+          <h2>Recorded attendance</h2>
+          <div class="metric-value" id="historical-total">—</div>
+          <p class="reading-source">From Attendo</p>
+        </div>
+      </div>
+    </section>
+    <section class="card history" id="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <div><h2 id="history-title">Lock history</h2><p>Locked minutes by hour · <time id="detail-date"></time></p></div>
+        <span class="count" id="count">0 periods</span>
+      </div>
+      <div id="history-graph"></div>
+      <details id="lock-periods">
+        <summary>Lock and unlock times</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Lock periods">
+          <table>
+            <thead><tr><th scope="col">Locked at</th><th scope="col">Unlocked at</th><th scope="col">Duration</th><th scope="col">Status</th></tr></thead>
+            <tbody id="periods"><tr><td colspan="4" class="empty">Loading observed lock periods…</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="history-help">
+        <summary>Sources and missing locks</summary>
+        <p>42 Intra supplies daily log totals in <code>locations_stats.json</code>. Xattendo combines <code>/run/42-lock/seat0.json</code> with saved workstation history and counts overlapping locks once. Attendo’s recorded hours already exclude locks.</p>
+        <p>Log in again at every workstation you previously used and let the app run there to collect any lock records still available on that station.</p>
+        <ul id="warnings"></ul>
+      </details>
+    </section>
+  </section>
+  <section id="week-page" aria-label="Week" hidden>
+    <section class="card time-chart" aria-labelledby="time-chart-title">
+      <div class="daily-chart-heading">
+        <div><h2 id="time-chart-title">Total log time by day</h2><p id="time-chart-period"></p></div>
+        <div class="tabs" id="chart-periods" role="group" aria-label="Chart attendance period">
+          <button type="button" value="Current period" aria-pressed="true" aria-controls="time-chart" disabled>Current period</button>
+          <button type="button" value="Previous period" aria-pressed="false" aria-controls="time-chart" disabled>Previous period</button>
+        </div>
+      </div>
+      <div id="time-chart" hidden>
+        <div id="time-chart-legend">
+          <dl class="chart-totals" aria-label="Period totals">
+            <div>
+              <dt class="legend-total">Logged this period</dt>
+              <dd><strong id="chart-logged-total"></strong><small id="chart-logged-total-coverage"></small></dd>
+            </div>
+            <div>
+              <dt class="legend-locked">Screen locked this period</dt>
+              <dd><strong id="chart-locked-total"></strong><small id="chart-locked-total-coverage"></small></dd>
+            </div>
+          </dl>
+          <span class="hour-upcoming" id="day-upcoming" hidden>Upcoming</span>
+        </div>
+        <div class="duration-plot daily-plot">
+          <div class="duration-axis" aria-hidden="true"><span id="day-max"></span><span id="day-mid"></span><span>0h</span></div>
+          <div class="daily-scroll">
+            <div class="duration-bars" id="time-chart-days" role="radiogroup" aria-labelledby="time-chart-title"></div>
+          </div>
+        </div>
+        <output class="daily-readout" id="day-readout">
+          <strong id="day-date"></strong>
+          <span class="legend-total">Total log time <b id="day-total"></b></span>
+          <span class="legend-locked">Screen locked <b id="day-locked"></b></span>
+        </output>
+      </div>
+    </section>
+    <section class="card attendance" id="attendance"><div class="section-heading"><div><h2>Attendance</h2></div></div><div id="attendance-periods" class="attendance-periods">Connect to Attendo to see your recorded attendance.</div><p class="attendance-help">Expand a day to see its attendance and lock history. Recorded totals already exclude locks.</p></section>
+  </section>
+</div>
+<section id="clusters-page" class="card clusters" aria-label="Campus workstations" hidden>
+  <div class="cluster-topbar">
+    <div id="cluster-switcher" role="group" aria-label="Choose a cluster" aria-describedby="cluster-shortcuts"></div>
+    <p id="cluster-shortcuts" hidden>Press a number key to switch clusters.</p>
+  </div>
+  <div class="cluster-heading">
+    <h2 id="cluster-heading">Workstation map</h2>
+    <p id="cluster-summary" role="status"></p>
+  </div>
+  <div id="cluster-map" role="region" aria-label="Workstation map" hidden></div>
+  <ul id="cluster-results" aria-label="Active workstations" hidden></ul>
+  <div id="cluster-inspector" role="status" hidden></div>
+  <a id="cluster-sign-in" class="session-link" href="https://meta.intra.42.fr/clusters" target="_blank" rel="noopener noreferrer" hidden>Open 42 Intra ↗</a>
+</section>
+<footer><div id="status" role="status" aria-live="polite">Loading your attendance…</div></footer>
+</main>
+<div id="cluster-profile" role="tooltip" hidden>
+  <div class="cluster-profile-avatar" aria-hidden="true"></div>
+  <div class="cluster-profile-info">
+    <strong id="cluster-profile-name"></strong>
+    <div id="cluster-profile-level" hidden></div>
+    <div id="cluster-profile-projects"></div>
+  </div>
+</div>
+<script>
+// Depth effect: tilt a card toward the pointer. Skipped for touch screens and reduced motion.
+(() => {
+  if (!matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+  const TILT = '.summary-column, .hourly-locks, .time-chart, .session-card, .session-details';
+  let active = null;
+  const reset = el => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
+  document.addEventListener('pointermove', event => {
+    const card = event.target.closest?.(TILT);
+    if (active && active !== card) { reset(active); active = null; }
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    const max = Math.min(7, 1500 / box.width);
+    const x = (event.clientX - box.left) / box.width - .5;
+    const y = (event.clientY - box.top) / box.height - .5;
+    card.style.setProperty('--ry', `${(x * max * 2).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${(-y * max * 2).toFixed(2)}deg`);
+    active = card;
+  }, {passive: true});
+  document.addEventListener('pointerleave', () => { if (active) { reset(active); active = null; } });
+})();
+</script>
+</body></html>
